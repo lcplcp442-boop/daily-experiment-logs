@@ -74,3 +74,71 @@
 
 生成/补记：2026-11-19 11:10（北京时间）；状态截至：2026-11-19 11:08（北京时间）。当日证据检索截至 2026-11-19 11:08。
 来源：`W/BW/logs/RNA_RRPM_10bp.5jcykul1/`、`W/BW/logs/ATAC_CPM_10bp.5dzb8st9/`、`F/.bigwig_correlation.zhtcimat/`。
+
+## 2026-11-19 11:08 后补记
+
+### 基本信息
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-19（周四） |
+| 项目 | 全样本 bigWig 相关性热图修订；未切分 K92 差异峰 |
+| 今日目的 | 用全部样本轨道重算全 A+C Spearman 相关性，并补做未切分 H3K9me2 父峰的 A/C 差异分析。 |
+| 运行目录 | `O=/share/home/cpliu25/001.work/Dingold`；`F=/share/home/cpliu25/001.worktu`；`R=/share/home/cpliu25/GPT/envs/rnaseq` |
+| 运行概况 | 全样本热图及未切分 K92 的 8 个比较均完成。 |
+
+### 今日操作
+
+1. **17:16** 以 10 kb 窗口信号重算 55 条轨道的 Spearman 矩阵，随后修订配色并于 17:22 输出热图。
+2. **21:26–21:27** 启动未切分 K92 父峰分析，更新其比较脚本和清单并验证 8 个比较。
+
+### 代码版本（逐脚本）
+
+| 脚本文件 | Commit | 改动说明 / 提交日期 |
+|---|---|---|
+| `F/fig1/.heatmap_revision._n56nroa/run.sh` | 不适用（非 Git） | 热图提交入口 |
+| `F/fig1/.heatmap_revision._n56nroa/calculate.R` | 不适用（非 Git） | 相关矩阵 |
+| `F/fig1/fig1_bigwig_heatmap.R` | 不适用（非 Git） | 已留档的热图渲染脚本 |
+| `O/1/DESeq2/run_K92_unsplit/run_unsplit.py` | 不适用（非 Git） | 未切分 K92 分析入口 |
+
+### 运行编号 / 状态
+
+| 样品/任务 | Job ID / 本地标识 | 提交时间 | 状态 | 完成时间 | 节点 | 验证依据 |
+|---|---|---|---|---|---|---|
+| 全样本热图 | 42885399 | 未记录 | 成功 | 17:16 | agent-ARM-28 | `F/fig1/.heatmap_revision._n56nroa/job.out` |
+| 未切分 K92 | 42928229 | 21:26（提交文件） | 成功 | 21:27 | agent-ARM-24 | `O/1/DESeq2/run_K92_unsplit/dsub.out` |
+
+### 环境信息
+
+- R 4.4.3、DESeq2 1.46.0 为 `R` 的补记环境快照。热图脚本直接调用该环境的 `Rscript`。Bash、Python 和 dsub 的历史运行版本未记录。
+
+### 主要参数 / 改动
+
+| 任务 | 项目 | 内容 |
+|---|---|---|
+| 热图 | 窗口 | A+C 染色体，沿用 10 kb 完整窗口，排除全部轨道都为零的窗口 |
+| K92 | 输入单元 | 未切分的合并父峰，A 17,781 个、C 35,715 个，每亚基因组 4 个比较 |
+
+### 初步结果 / 异常
+
+| 样品/对象 | 指标（单位/分母） | 数值 | 证据 |
+|---|---|---|---|
+| 全样本热图 | 轨道数、有效窗口／总窗口 | 55；101,013／101,754 | `F/fig1/.heatmap_revision._n56nroa/job.out` |
+| 未切分 K92 | A/C 比较数 | 4／4 | `O/1/DESeq2/run_K92_unsplit/validation.json` |
+| K92 A AzAz vs ZS11 | 差异区间／受检区间 | 7,039／17,781 | 同一验证表 |
+
+- 热图沿用午前作业聚合的窗口信号。此处 K92 使用父峰，后续切分版本需按各自区间清单解释。
+
+### 主要输出文件
+
+- `F/fig1/fig1_bigwig_heatmap.tsv`、`F/fig1/fig1_bigwig_heatmap.pdf`、`F/fig1/fig1_bigwig_heatmap.png`。
+- `O/1/DESeq2/run_K92_unsplit/input_provenance.json` 和 `O/1/DESeq2/run_K92_unsplit/validation.json`。
+
+### 下一步计划
+
+1. 保留未切分 K92 批次，与切分版及后续分类规则逐项对应。
+
+---
+
+生成/补记：2026-11-27 17:10（北京时间）；状态截至：2026-11-19 23:59（北京时间）。作业时刻以调度记录或文件时间为据，提交文件时间为近似值。
+来源：`F/fig1/.heatmap_revision._n56nroa/`、`O/1/DESeq2/run_K92_unsplit/`。
