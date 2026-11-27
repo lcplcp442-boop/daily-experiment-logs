@@ -86,6 +86,7 @@
 | 今日目的 | 用全部样本轨道重算全 A+C Spearman 相关性，并补做未切分 H3K9me2 父峰的 A/C 差异分析。 |
 | 运行目录 | `O=/share/home/cpliu25/001.work/Dingold`；`F=/share/home/cpliu25/001.worktu`；`R=/share/home/cpliu25/GPT/envs/rnaseq` |
 | 运行概况 | 全样本热图及未切分 K92 的 8 个比较均完成。 |
+| 最关键结果 | 55 条轨道的 A+C 热图保留 101,013 个有效窗口；未切分 K92 八个比较全部完成，A 的 AzAz vs ZS11 检出 7,039／17,781 个差异父峰。 |
 
 ### 今日操作
 
@@ -129,6 +130,29 @@
 
 - 热图沿用午前作业聚合的窗口信号。此处 K92 使用父峰，后续切分版本需按各自区间清单解释。
 
+#### 全样本热图的输入与校验
+
+- 输入是 `F/fig1/.heatmap_revision._n56nroa/` 下留存的 `samples.tsv`、`chromosomes.tsv` 与 `means.bin`。`calculate.R` 按 assay、材料、重复生成 55 个唯一列名，按染色体清单重建窗口矩阵。基于有效窗口计算 55 × 55 Spearman 矩阵，检查所有值有限、矩阵对称且对角线为 1。
+- 101,754 个 10 kb 完整窗口中，741 个所有轨道均为零，计算保留 101,013 个。日志还记录 C2C2 在 A、AzAz 在 C 的非零窗口计数均为 0。17:16 的计算和 17:22 的配色修订对应不同的操作，相关矩阵与最终图各有留档。
+- 调度申请 2 CPU、4096 MB，日志运行计数 22 秒；精确提交时刻未记录。
+
+#### 未切分 K92 的输入、分组和逐比较结果
+
+- 归档根目录为 `O/1`。计数矩阵 `O/1/ChIP_diff_peak/raw_read_counts/K92_raw_read_counts.tsv`、父峰 BED `O/1/ChIP_diff_peak/merged_peaks/K92_merged_peaks.bed`、定量系数 `O/1/RRPM/sample_factors.tsv` 和样本清单 `O/1/ChIP_diff_peak/raw_read_counts/sample_manifest.tsv` 分别用于配对整数 counts、坐标核对、spike-in 和重复顺序检查。数据的运行时路径与三个输入的 SHA-256 见 `O/1/DESeq2/run_K92_unsplit/input_provenance.json`。
+- 核对 10 个 K92 样本与系数表匹配，每材料 2 个重复。A 只纳入含 A 的 4 个材料，C 只纳入含 C 的 4 个材料。将合并父峰按染色体分出 A01–A10 和 C01–C09，以每拷贝口径运行 8 个比较。逐比较 R 脚本保存在 `O/1/DESeq2/run_K92_unsplit/scripts/A/` 和 `O/1/DESeq2/run_K92_unsplit/scripts/C/`。
+- 差异区间合计为 Gain、Loss、Up、Down 之和。以下取自 `O/1/DESeq2/run_K92_unsplit/validation.json`。
+
+| 亚基因组 | 比较 | 受检峰 | Gain | Loss | Up | Down | 差异合计 | Low signal | Stable |
+|---|---|---|---|---|---|---|---|---|---|
+| A | AzAz_vs_ZS11 | 17,781 | 714 | 4,361 | 561 | 1,403 | 7,039 | 2,702 | 8,040 |
+| A | AzC2_vs_AzAz | 17,781 | 302 | 3,181 | 146 | 1,038 | 4,667 | 7,212 | 5,902 |
+| A | AzAzC2C2_vs_AzC2 | 17,781 | 3,567 | 722 | 1,658 | 255 | 6,202 | 6,663 | 4,916 |
+| A | AzAzC2C2_vs_ZS11 | 17,781 | 1,115 | 4,988 | 1,003 | 1,067 | 8,173 | 2,096 | 7,512 |
+| C | C2C2_vs_ZS11 | 35,715 | 455 | 12,495 | 300 | 7,798 | 21,048 | 2,983 | 11,684 |
+| C | AzC2_vs_C2C2 | 35,715 | 611 | 2,149 | 362 | 1,684 | 4,806 | 15,219 | 15,690 |
+| C | AzAzC2C2_vs_AzC2 | 35,715 | 2,565 | 1,345 | 3,500 | 572 | 7,982 | 14,664 | 13,069 |
+| C | AzAzC2C2_vs_ZS11 | 35,715 | 702 | 12,916 | 556 | 6,204 | 20,378 | 2,650 | 12,687 |
+
 ### 主要输出文件
 
 - `F/fig1/fig1_bigwig_heatmap.tsv`、`F/fig1/fig1_bigwig_heatmap.pdf`、`F/fig1/fig1_bigwig_heatmap.png`。
@@ -140,5 +164,5 @@
 
 ---
 
-生成/补记：2026-11-27 17:10（北京时间）；状态截至：2026-11-19 23:59（北京时间）。作业时刻以调度记录或文件时间为据，提交文件时间为近似值。
+生成/补记：2026-11-27 17:54（北京时间）；状态截至：2026-11-19 23:59（北京时间）。作业时刻以调度记录或文件时间为据，提交文件时间为近似值。
 来源：`F/fig1/.heatmap_revision._n56nroa/`、`O/1/DESeq2/run_K92_unsplit/`。
